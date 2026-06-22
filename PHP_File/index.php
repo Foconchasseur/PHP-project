@@ -6,23 +6,30 @@
         <?php 
             echo "<h2>Hello world</h2>";
             echo "Hello World !<br>"; 
+            $random = rand(0,100);
+            echo "randome=$random <br><br>";
         ?>
 
         <?php
-            echo "Connection start";
-            $servername = "localhost";
-            $username = "root";
-            $password = "rootpassword";
-            $dbname = "mydb";
+            echo "Connection start <br>";
+            $servername = "MSQL_db";
+            $username = "user";
+            $password = "password";
+            $dbname = "TraductionDB";
+            $dbport = "3306";
 
             // Create connection
-            $conn = new mysqli($servername, $username, $password, $dbname);
+            $conn = new mysqli($servername, $username, $password, $dbname, $dbport);
+            $conn->set_charset('utf8mb4');
+            printf("Success... %s <br>", $conn->host_info);
 
             // Check connection
             if ($conn->connect_error) {
-            die("Connection failed: " . $conn->connect_error);
+                echo "Test 2";
+                die("Connection failed: " . $conn->connect_error);
             }
-            echo "Connected successfully";
+            echo "Connected successfully <br>";
+            $conn->close();
         ?>
 
         Test out <br>
