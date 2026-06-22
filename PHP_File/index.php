@@ -29,6 +29,21 @@
                 die("Connection failed: " . $conn->connect_error);
             }
             echo "Connected successfully <br>";
+
+            $sql = "SELECT SpellName FROM SpellTable";
+            // Execute the SQL query
+            $result = $conn->query($sql);
+
+            // Process the result set
+            if ($result->num_rows > 0) {
+            // Output data of each row
+            while($row = $result->fetch_assoc()) {
+                echo "SpellName: " . $row["SpellName"]. "<br>";
+            }
+            } else {
+            echo "0 results";
+            }
+
             $conn->close();
         ?>
 
