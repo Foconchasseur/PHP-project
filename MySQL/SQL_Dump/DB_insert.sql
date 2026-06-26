@@ -9,6 +9,9 @@ VALUES ("Frostbolt", "Launch a frost projecticle that inflict Frost damage and s
 INSERT IGNORE INTO SpellTable (SpellName, SpellDesc)
 VALUES ("Arcanes Explosion", "Create a explosion of Arcane damage around the caster");
 
+INSERT IGNORE INTO SpellTable (SpellName, SpellDesc)
+VALUES ("Blink", "Teleport the caster 10 yard forward");
+
 INSERT IGNORE INTO Association (SpellID, Text, Categorie, Language, Validate, Redo)
 VALUES (1, "Invoque une énorme boule de feu qui inflige des dégâts de Feu à toutes les entitées proches", "Description" ,"FR", FALSE, FALSE);
 

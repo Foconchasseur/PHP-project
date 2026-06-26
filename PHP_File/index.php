@@ -17,13 +17,13 @@
             $password = "password";
             $dbname = "TraductionDB";
             $dbport = "3306";
-            $query = "SELECT * FROM SpellTable WHERE IDSpell IN 
-                    (SELECT SpellID FROM Association WHERE Language = 'FR' AND IDAssociation NOT IN 
-                        (SELECT A1.IDAssociation FROM Association as A1 JOIN Association as A2 ON A1.SpellID=A2.SpellID 
-                        WHERE A1.Language=A2.Language AND A1.Categorie != A2.Categorie ))
-                    UNION
-                    SELECT * FROM SpellTable WHERE IDSpell IN 
-                    (SELECT SpellID FROM Association WHERE Language = 'FR' AND Association.Redo = TRUE);";
+            $lang = " 'FR' ";
+            $query_available_trad = "SELECT * FROM SpellTable WHERE 
+                IDSpell IN (SELECT SpellID FROM Association WHERE Language = $lang AND IDAssociation NOT IN 
+                    (SELECT A1.IDAssociation FROM Association as A1 JOIN Association as A2 ON A1.SpellID=A2.SpellID 
+                    WHERE A1.Language=A2.Language AND A1.Categorie != A2.Categorie )) 
+                OR IDSpell IN (SELECT SpellID FROM Association WHERE Language = $lang AND Association.Redo = TRUE)
+                OR IDSpell NOT IN (SELECT SpellID FROM Association WHERE Language = $lang);";
 
             // Create connection
             $conn = new mysqli($servername, $username, $password, $dbname, $dbport);
@@ -38,13 +38,20 @@
             echo "Connected successfully <br>";
 
             // Execute the SQL query
-            $result = $conn->query($query);
+            $result = $conn->query($query_available_trad);
 
             // Process the result set
             if ($result->num_rows > 0) {
             // Output data of each row
             while($row = $result->fetch_assoc()) {
                 echo "SpellName: " . $row["SpellName"]. "<br>";
+                echo "SpellDesc: " . $row["SpellDesc"]. "<br>";
+                $searchID = $row["IDSpell"];
+                $query_search_trad_information = "SELECT Text, Categorie, Validate, Redo FROM Association WHERE Language = $lang AND SpellID = $searchID";
+                $result2 = $conn->query($query_search_trad_information);
+                while($row2 = $result2->fetch_assoc()) {
+                    echo "Text: " . $row2["Text"] ."<br>";
+                }
             }
             } else {
             echo "0 results";
