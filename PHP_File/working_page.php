@@ -18,12 +18,12 @@
             $dbname = "TraductionDB";
             $dbport = "3306";
             $lang = " 'FR' ";
-            $query_available_trad = "SELECT * FROM SpellTable WHERE 
-                IDSpell IN (SELECT SpellID FROM Association WHERE Language = $lang AND IDAssociation NOT IN 
-                    (SELECT A1.IDAssociation FROM Association as A1 JOIN Association as A2 ON A1.SpellID=A2.SpellID 
-                    WHERE A1.Language=A2.Language AND A1.Categorie != A2.Categorie )) 
-                OR IDSpell IN (SELECT SpellID FROM Association WHERE Language = $lang AND Association.Redo = TRUE)
-                OR IDSpell NOT IN (SELECT SpellID FROM Association WHERE Language = $lang);";
+            $query_available_trad = "SELECT * FROM SpellTable WHERE IDSpell IN 
+                (SELECT SpellID FROM TraductionTable WHERE Language = $lang AND IDTraduction NOT IN 
+                    (SELECT T1.IDTraduction FROM TraductionTable as T1 JOIN TraductionTable as T2 ON T1.SpellID=T2.SpellID 
+                    WHERE T1.Language=T2.Language AND T1.Categorie != T2.Categorie )) 
+                OR IDSpell IN (SELECT SpellID FROM TraductionTable WHERE Language = $lang AND TraductionTable.Redo = TRUE)
+                OR IDSpell NOT IN (SELECT SpellID FROM TraductionTable WHERE Language = $lang);";
 
             // Create connection
             $conn = new mysqli($servername, $username, $password, $dbname, $dbport);
@@ -47,7 +47,7 @@
                 echo "SpellName: " . $row["SpellName"]. "<br>";
                 echo "SpellDesc: " . $row["SpellDesc"]. "<br>";
                 $searchID = $row["IDSpell"];
-                $query_search_trad_information = "SELECT Text, Categorie, Validate, Redo FROM Association WHERE Language = $lang AND SpellID = $searchID";
+                $query_search_trad_information = "SELECT Text, Categorie, Validate, Redo FROM TraductionTable WHERE Language = $lang AND SpellID = $searchID";
                 $result2 = $conn->query($query_search_trad_information);
                 while($row2 = $result2->fetch_assoc()) {
                     echo "Text: " . $row2["Text"] ."<br>";

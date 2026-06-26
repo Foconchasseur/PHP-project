@@ -21,15 +21,15 @@ USE `TraductionDB` ;
 -- -----------------------------------------------------
 -- Table `TraductionDB`.`Association`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `TraductionDB`.`Association` (
-  `IDAssociation` INT NOT NULL AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS `TraductionDB`.`TraductionTable` (
+  `IDTraduction` INT NOT NULL AUTO_INCREMENT,
   `SpellID` INT NOT NULL,
   `Text` VARCHAR(255) NOT NULL,
   `Categorie` VARCHAR(45) NULL,
   `Language` VARCHAR(3) NULL,
   `Validate` VARCHAR(45) BINARY NULL,
   `Redo` VARCHAR(45) BINARY NULL,
-  PRIMARY KEY (`IDAssociation`))
+  PRIMARY KEY (`IDTraduction`))
 ENGINE = InnoDB;
 
 
