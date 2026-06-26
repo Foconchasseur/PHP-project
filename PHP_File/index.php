@@ -17,6 +17,13 @@
             $password = "password";
             $dbname = "TraductionDB";
             $dbport = "3306";
+            $query = "SELECT * FROM SpellTable WHERE IDSpell IN 
+                    (SELECT SpellID FROM Association WHERE Language = 'FR' AND IDAssociation NOT IN 
+                        (SELECT A1.IDAssociation FROM Association as A1 JOIN Association as A2 ON A1.SpellID=A2.SpellID 
+                        WHERE A1.Language=A2.Language AND A1.Categorie != A2.Categorie ))
+                    UNION
+                    SELECT * FROM SpellTable WHERE IDSpell IN 
+                    (SELECT SpellID FROM Association WHERE Language = 'FR' AND Association.Redo = TRUE);";
 
             // Create connection
             $conn = new mysqli($servername, $username, $password, $dbname, $dbport);
@@ -30,9 +37,8 @@
             }
             echo "Connected successfully <br>";
 
-            $sql = "SELECT SpellName FROM SpellTable";
             // Execute the SQL query
-            $result = $conn->query($sql);
+            $result = $conn->query($query);
 
             // Process the result set
             if ($result->num_rows > 0) {
