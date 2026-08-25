@@ -18,30 +18,73 @@ DROP SCHEMA IF EXISTS `TraductionDB` ;
 CREATE SCHEMA IF NOT EXISTS `TraductionDB` DEFAULT CHARACTER SET utf8 ;
 USE `TraductionDB` ;
 
--- -----------------------------------------------------
--- Table `TraductionDB`.`Association`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `TraductionDB`.`TraductionTable` (
-  `IDTraduction` INT NOT NULL AUTO_INCREMENT,
-  `SpellID` INT NOT NULL,
-  `Text` VARCHAR(255) NOT NULL,
-  `Categorie` VARCHAR(45) NULL,
-  `Language` VARCHAR(3) NULL,
-  `Validate` VARCHAR(45) BINARY NULL,
-  `Redo` VARCHAR(45) BINARY NULL,
-  PRIMARY KEY (`IDTraduction`))
-ENGINE = InnoDB;
-
 
 -- -----------------------------------------------------
 -- Table `TraductionDB`.`SpellTable`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `TraductionDB`.`SpellTable` (
-  `IDSpell` INT NOT NULL AUTO_INCREMENT,
-  `SpellName` VARCHAR(255) NOT NULL,
-  `SpellDesc` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`IDSpell`))
+  IDSpell INT NOT NULL AUTO_INCREMENT,
+  SpellName VARCHAR(255) NOT NULL,
+  SpellDesc VARCHAR(255) NOT NULL,
+
+  PRIMARY KEY (IDSpell),
+
+  CONSTRAINT chk_spell_name
+    CHECK (CHAR_LENGTH(TRIM(SpellName)) > 0))
 ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `TraductionDB`.`CategorieTable`
+-- -----------------------------------------------------
+CREATE TABLE CategorieTable (
+    IDCategorie INT NOT NULL AUTO_INCREMENT,
+    NomCategorie VARCHAR(45) NOT NULL,
+
+    PRIMARY KEY (IDCategorie),
+
+    CONSTRAINT unique_nom_categorie
+        UNIQUE (NomCategorie)
+)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `TraductionDB`.`TraductionTable`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `TraductionDB`.`TraductionTable` (
+  IDTraduction INT NOT NULL AUTO_INCREMENT,
+  SpellID INT NOT NULL,
+  Text VARCHAR(255) NOT NULL,
+  CategorieID INT NOT NULL,
+  Language VARCHAR(2) NOT NULL,
+
+  Validate BOOLEAN NOT NULL DEFAULT FALSE,
+  Redo BOOLEAN NOT NULL DEFAULT FALSE,
+
+  PRIMARY KEY (IDTraduction),
+
+  CONSTRAINT fk_traduction_spell
+    FOREIGN KEY (SpellID)
+    REFERENCES SpellTable(IDSpell)
+      ON DELETE CASCADE
+      ON UPDATE CASCADE,
+
+  CONSTRAINT fk_traduction_categorie
+    FOREIGN KEY (CategorieID)
+    REFERENCES CategorieTable(IDCategorie),
+
+  CONSTRAINT unique_spell_language_categorie
+    UNIQUE (SpellID, Language, CategorieID),
+
+  CONSTRAINT chk_translation_text
+    CHECK (CHAR_LENGTH(TRIM(Text)) > 0),
+
+  CONSTRAINT chk_translation_status
+    CHECK (NOT (Validate AND Redo))
+
+)
+ENGINE = InnoDB;
+
 
 
 SET SQL_MODE=@OLD_SQL_MODE;

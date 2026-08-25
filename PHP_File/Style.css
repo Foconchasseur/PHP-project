@@ -1,0 +1,91 @@
+body {
+    font-family: Arial, sans-serif;
+    color:white;
+    background-color: #03053b;
+}
+
+form {
+    width: 60%;
+    margin: 0 auto;
+    padding: 20px;
+    background: #0a0e7a;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.info{
+    border-radius:20px;
+    padding:25px;
+}
+
+.ligne{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:35px 80px;
+}
+
+.champ{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    color:#8b8fe7;
+    font-size:16px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.lecture{
+    border:4px solid #3d46d8;
+    border-radius:18px;
+    background:#3d46d8;
+    min-height:70px;
+    padding:18px;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.grand{
+    min-height:260px;
+}
+
+.zone-texte{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:80px;
+    margin-top:60px;
+}
+
+textarea{
+    border:4px solid #3d46d8;
+    background: #3d46d8;
+    border-radius:18px;
+    min-height:260px;
+    padding:18px;
+    font-size:14px;
+    resize:none;
+}
+
+.traduction{
+    border:4px solid #3d46d8;
+    background: #3d46d8;
+    color: white;
+    border-radius:18px;
+    min-height:260px;
+    padding:18px;
+    font-size:14px;
+    resize:none;
+}
+
+button{
+    margin-top:70px;
+    padding:20px 60px;
+    font-size:26px;
+    font-weight:bold;
+    background:#3d46d8;
+    border-radius:18px;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
