@@ -13,7 +13,7 @@
                 $password = "password";
                 $dbname = "TraductionDB";
                 $dbport = "3306";
-                $lang = " 'FR' ";
+                $lang = "FR";
                 return [$servername, $username, $password, $dbname, $dbport, $lang];
             }
 
@@ -40,38 +40,30 @@
                 if ($result->num_rows > 0) {
                     $conn = connection();
                     $result_array = [];
-                    $i = 0;
+                    $i = -1;
                     $currentSpellID = null;
                     // Output data of each row
                     while($row = $result->fetch_assoc()) {
-                        echo "SpellName: " . $row["SpellName"]. "<br>";
-                        echo "SpellDesc: " . $row["SpellDesc"]. "<br>";
                         // Nouveau spell
                         if ($currentSpellID !== $row["IDSpell"]) {
+                            $i++;
                             $currentSpellID = $row["IDSpell"];
                             $result_array[$i] = [
                                 "IDSpell" => $row["IDSpell"],
-                                "SpellName" => $row["SpellName"],
-                                "SpellDesc" => $row["SpellDesc"],
+                                "Original" => [
+                                    "Name" => $row["SpellName"],
+                                    "Description" => $row["SpellDesc"],
+                                ],
                                 "Traductions" => []
                             ];
-                            $i++;
+                            
                         }
                         // Ajouter la catégorie, même si elle n'a pas encore de traduction
                         $result_array[$i]["Traductions"][$row["Categorie"]] = [
                             "Text" => $row["Text"],
-                            "Validate" => $row["Validate"],
-                            "Redo" => $row["Redo"]
-                        ];
-                        // Une traduction existe
-                        if ($row["IDTraduction"] !== null) {
-
-                            $result_array[$i - 1]["Traductions"][$row["Categorie"]] = [
-                                "Text" => $row["Text"],
                                 "Validate" => $row["Validate"],
                                 "Redo" => $row["Redo"]
                             ];
-                        }
                     }
                     $conn->close();
                     return $result_array;
@@ -111,6 +103,7 @@
                                 AND t.CategorieID = c.IDCategorie
                             )
                         )
+                    ORDER BY s.IDSpell ASC
                 ";
                 $conn = connection();
 
@@ -140,85 +133,41 @@
 
         <?php
             $trads = get_traduction();
-            $ToDo_Traduction = $trads[array_rand($trads)];
-            $nomAnglais = $ToDo_Traduction["SpellName"];
-            $descriptionAnglais = $ToDo_Traduction["SpellDesc"];
-            $nomTraduit = "";
-            $descriptionTraduit = "";
+            $ToDo_Spell = $trads[array_rand($trads)];
+            var_dump($ToDo_Spell);
+            $nomAnglais = $ToDo_Spell["Original"]["Name"];
+            $descriptionAnglais = $ToDo_Spell["Original"]["Description"];
+            if (isset($ToDo_Spell["Traductions"]["Name"])){
+                $nomTraduit = $ToDo_Spell["Traductions"]["Name"]["Text"];
+            }
+            else{
+                $nomTraduit = "Pas de traduction disponible";
+            }
+            if (isset($ToDo_Spell["Traductions"]["Description"])){
+                $descriptionTraduit = $ToDo_Spell["Traductions"]["Description"]["Text"];
+            }
+            else{
+                $descriptionTraduit = "Pas de traduction disponible";
+            }
             $texteATraduire = "TexteATraduire";
-            $spellID = $ToDo_Traduction["IDSpell"];
+            $spellID = $ToDo_Spell["IDSpell"];
             $category;
             $category_inversion_table = ["Name" => "Description", "Description" => "Name"];
             $redoing = false;
 
-            echo "Info1 = ".$ToDo_Traduction["Information 1"]["Text"]." <br>";
-            echo "Info2 = ".$ToDo_Traduction["Information 2"]["Text"]." <br>";
-
-            #Getting existing category and identifying cases
-            if (isset($ToDo_Traduction["Information 1"])) {
-                if (isset($ToDo_Traduction["Information 2"])) {
-                    #We are redoing a existing trad
-                    $redoing = true;
-                    
-                    #Reordering Information to ease future treatment
-                    if ($ToDo_Traduction["Information 1"]["Categorie"] != "Name") {
-                        $saving = $ToDo_Traduction["Information 1"];
-                        $ToDo_Traduction["Information 1"] = $ToDo_Traduction["Information 2"];
-                        $ToDo_Traduction["Information 2"] = $saving;
-                        echo "Exchange";
-                    }
-                    if($ToDo_Traduction["Information 1"]["Redo"] == "1") {
-                        $category = "Name";
-                    }
-                    else {
-                        $category = "Description";
-                    } 
-                }
-                else {
-                    $category = $category_inversion_table[$ToDo_Traduction["Information 1"]["Categorie"]];
+            foreach ($ToDo_Spell["Traductions"] as $index => $elt) {
+                echo "<br>";    
+                echo "$index : ";
+                var_dump($elt);
+                echo "<br>";
+                if($elt["Redo"]==TRUE || !isset($elt["Text"])){
+                    echo "Trad à faire";
+                    $category = $index;
+                    echo $index;
                 }
             }
-            else { #Defining category if none exist
-                $category = ["Name","Description"][rand(0,1)];
-            }
-            echo "Category = $category <br>";
 
-
-            #In the case of redoing a traduction
-            if ($redoing) {
-                $nomAnglais = $ToDo_Traduction["SpellName"];
-                $descriptionAnglais = $ToDo_Traduction["SpellDesc"];
-                $nomTraduit = $ToDo_Traduction["Information 1"]["Text"];
-                $descriptionTraduit = $ToDo_Traduction["Information 2"]["Text"];
-
-                echo "Def";
-
-                if ($ToDo_Traduction["Information 1"]["Redo"] == "True") {
-                    $texteATraduire = $ToDo_Traduction["SpellName"];
-                }
-                else {
-                    $texteATraduire = $ToDo_Traduction["SpellDesc"];
-                }
-            }
-            else {
-                $nomAnglais = $ToDo_Traduction["SpellName"];
-                $descriptionAnglais = $ToDo_Traduction["SpellDesc"];
-                if ($ToDo_Traduction["Information 1"]["Categorie"] == "Name"){
-                    echo "Prout";
-                    $nomTraduit = $ToDo_Traduction["Information 1"]["Text"];
-                }
-                if ($ToDo_Traduction["Information 1"]["Categorie"] == "Description"){
-                    $descriptionTraduit = $ToDo_Traduction["Information 1"]["Text"];
-                }
-
-                if($category == "Name"){
-                    $texteATraduire = $ToDo_Traduction["SpellName"];
-                }
-                else{
-                    $texteATraduire = $ToDo_Traduction["SpellDesc"];
-                }
-
-            }
+            $texteATraduire = $ToDo_Spell["Original"][$category];
 
 
         ?>
@@ -290,20 +239,22 @@
                 echo $language;
                 var_dump($language);
 
-                $sql = "INSERT INTO TraductionTable (SpellID, Text, Categorie, Language, Validate, Redo) 
-                VALUES (?, ?, ?, ?, FALSE, FALSE) 
-                ON DUPLICATE KEY UPDATE
-                    Text = VALUES(Text),
-                    Validate = FALSE,
-                    Redo = FALSE;";
+                $sql = "INSERT INTO TraductionTable (SpellID, Text, CategorieID, Language, Validate, Redo)
+                    SELECT ?, ?, IDCategorie, ?, FALSE, FALSE
+                    FROM CategorieTable
+                    WHERE NomCategorie = ?
+                    ON DUPLICATE KEY UPDATE
+                        Text = VALUES(Text),
+                        Validate = FALSE,
+                        Redo = FALSE";
                 $stmt = $conn->prepare($sql);
 
                 $stmt->bind_param(
                     "isss",
                     $spellID,
                     $traduction,
-                    $category,
-                    $language
+                    $language,
+                    $category
                 );
 
                 $stmt->execute();
